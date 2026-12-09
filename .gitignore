@@ -32,3 +32,6 @@ dist-server/
 
 # Local browser QA scripts and screenshots
 review/
+
+# Vercel
+.vercel
