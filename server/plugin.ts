@@ -1,7 +1,4 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { resolve } from 'node:path'
-import { Pipeline } from './pipeline.ts'
-import { pipelineApi } from './pipeline-api.ts'
 import { loadEnv, type Plugin } from 'vite'
 import { handleApi, type ApiEnv } from './api.ts'
 
@@ -29,7 +26,7 @@ async function readBody(request: IncomingMessage): Promise<unknown> {
   return JSON.parse(text) as unknown
 }
 
-function attach(register: (handler: (request: IncomingMessage, response: ServerResponse, next: Next) => void) => void, env: ApiEnv, pipeline: Pipeline) {
+function attach(register: (handler: (request: IncomingMessage, response: ServerResponse, next: Next) => void) => void, env: ApiEnv) {
   register((request, response, next) => {
     const url = new URL(request.url ?? '/', 'http://127.0.0.1')
     if (!url.pathname.startsWith('/api/')) {
@@ -40,7 +37,7 @@ function attach(register: (handler: (request: IncomingMessage, response: ServerR
       try {
         if (request.method === 'POST' && request.headers.origin && request.headers.origin !== `http://${request.headers.host}`) { response.statusCode = 403; response.end(JSON.stringify({ error: 'Cross-origin writes are not allowed.' })); return }
         const body = request.method === 'POST' ? await readBody(request) : undefined
-        const result = pipelineApi(pipeline, request.method ?? 'GET', url.pathname, body) ?? await handleApi(request.method ?? 'GET', url.pathname, url.searchParams, body, env)
+        const result = await handleApi(request.method ?? 'GET', url.pathname, url.searchParams, body, env)
         response.statusCode = result.status
         response.setHeader('content-type', 'application/json; charset=utf-8')
         response.setHeader('cache-control', 'no-store')
@@ -58,8 +55,7 @@ function attach(register: (handler: (request: IncomingMessage, response: ServerR
 
 export function apiPlugin(): Plugin {
   const mount = (mode: string, root: string, use: Parameters<typeof attach>[0]) => {
-    const pipeline = new Pipeline(resolve(root, '.data/pipeline.sqlite'))
-    attach(use, envFrom(loadEnv(mode, root, '')), pipeline)
+    attach(use, envFrom(loadEnv(mode, root, '')))
   }
   return {
     name: 'ai-grace-api',

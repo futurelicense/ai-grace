@@ -1,19 +1,16 @@
 import { useEffect, useState } from 'react'
-import { fetchPipeline } from '../api/pipeline.ts'
+import { pipeline } from '../api/pipeline.ts'
+import { STATE_KEY } from '../domain/pipeline-engine.ts'
 import type { PipelineState } from '../domain/pipeline.ts'
 
 export function usePipeline() {
-  const [state, setState] = useState<PipelineState | null>(null)
-  const [error, setError] = useState('')
+  const [state, setState] = useState<PipelineState | null>(() => pipeline.state())
   useEffect(() => {
-    let cancelled = false, timer: ReturnType<typeof setTimeout>
-    const refresh = async () => {
-      try { const next = await fetchPipeline(); if (!cancelled) { setState(next); setError('') } }
-      catch (error) { if (!cancelled) setError(error instanceof Error ? error.message : 'Pipeline unavailable.') }
-      if (!cancelled) timer = setTimeout(() => { void refresh() }, 2000)
-    }
-    void refresh()
-    return () => { cancelled = true; clearTimeout(timer) }
+    const refresh = () => setState(pipeline.state())
+    const onStorage = (event: StorageEvent) => { if (event.key === null || event.key === STATE_KEY) refresh() }
+    const unsubscribe = pipeline.subscribe(refresh)
+    window.addEventListener('storage', onStorage)
+    return () => { unsubscribe(); window.removeEventListener('storage', onStorage) }
   }, [])
-  return { state, error }
+  return { state, error: '' }
 }

@@ -1,15 +1,20 @@
 import type { PipelineState } from '../domain/pipeline.ts'
+import { Pipeline, STATE_KEY } from '../domain/pipeline-engine.ts'
 
-async function api(path: string, body?: unknown) {
-  const response = await fetch(`/api/pipeline${path}`, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' })
-  const payload = await response.json() as Record<string, unknown>
-  if (!response.ok) throw new Error(typeof payload.error === 'string' ? payload.error : 'Pipeline service is unavailable.')
-  return payload
+// The pipeline runs in this browser. Records, reviews and source snapshots are kept in localStorage.
+const memory = new Map<string, string>()
+const fallbackStore = { getItem: (key: string) => memory.get(key) ?? null, setItem: (key: string, value: string) => { memory.set(key, value) }, removeItem: (key: string) => { memory.delete(key) } }
+function browserStore() { try { localStorage.getItem(STATE_KEY); return localStorage } catch { return fallbackStore } }
+export const pipeline = new Pipeline(typeof localStorage === 'undefined' ? fallbackStore : browserStore())
+
+export async function fetchPipeline(): Promise<PipelineState> { return pipeline.state() }
+export async function syncSource(source: string) { pipeline.start(source) }
+export async function reviewRecord(id: string, disposition: string, note: string, hash: string) { pipeline.review(id, disposition, note, hash) }
+export async function downloadSnapshot(id: string) {
+  const snapshot = pipeline.snapshot(id)
+  if (!snapshot) throw new Error('This snapshot is no longer stored in this browser.')
+  downloadJson(snapshot, `source-snapshot-${id}.json`)
 }
-export async function fetchPipeline(): Promise<PipelineState> { return await api('') as unknown as PipelineState }
-export async function syncSource(source: string) { await api('/sync', { source }) }
-export async function reviewRecord(id: string, disposition: string, note: string, hash: string) { await api('/review', { id, disposition, note, hash }) }
-export async function downloadSnapshot(id: string) { downloadJson(await api(`/snapshots/${id}`), `source-snapshot-${id}.json`) }
 export function downloadJson(value: unknown, filename: string) {
   const url = URL.createObjectURL(new Blob([JSON.stringify(value, null, 2)], { type: 'application/json' }))
   const link = document.createElement('a'); link.href = url; link.download = filename; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000)
