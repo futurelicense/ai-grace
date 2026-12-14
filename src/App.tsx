@@ -51,7 +51,7 @@ export function App() {
         Skip to workspace
       </a>
       <aside className={menuOpen ? 'sidebar is-open' : 'sidebar'}>
-        <div className="brand"><span className="logo"><Icon name="shield" size={25} /></span><span>AI-GRACE<span className="brand-caption">ASSURANCE, CONNECTED.</span></span></div>
+        <a className="brand" href="/" aria-label="AI-GRACE home"><span className="logo"><Icon name="shield" size={25} /></span><span>AI-GRACE<span className="brand-caption">ASSURANCE, CONNECTED.</span></span></a>
         <div className="workspace-label"><span className="workspace-avatar">G</span><div>Governance workspace<small>Demo environment</small></div></div>
         <nav aria-label="Workspace">
           {GROUPS.map((group) => {

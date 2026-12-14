@@ -182,3 +182,5 @@ h1 { font-size:clamp(26px,2.6vw,36px); font-weight:600; letter-spacing:-1.1px; }
 @media(max-width:1000px) { .pipeline-stats { grid-template-columns:1fr 1fr; }.pipeline-sources { grid-template-columns:1fr; }.pipeline-dashboard-summary { flex-wrap:wrap; }.pipeline-dashboard-summary .btn { margin-left:43px; } }
 @media(max-width:760px) { .pipeline-banner { align-items:flex-start; }.pipeline-banner>svg { flex-shrink:0; }.pipeline-banner span { line-height:2; }.source-record { flex-direction:column; }.pipeline-dashboard-summary { padding:20px; }.pipeline-dashboard-summary>div { min-width:180px; }.pipeline-dashboard-summary .btn { margin-left:0; }.pipeline-stats { gap:10px; }.pipeline-stats>span { padding:14px; } }
 .record-pagination { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:15px; margin-top:18px; padding-top:18px; border-top:1px solid var(--line); font-size:14px; color:var(--muted); }
+
+.sidebar a.brand { color:white; text-decoration:none; }

@@ -2,6 +2,10 @@
 
 AI governance workspace with a persistent public-data ingestion pipeline and a synthetic deployment review workflow.
 
+## Entry points
+
+The public landing page opens at `/`. Its calls to action open the governance workspace at `/workspace`. The workspace logo returns to the homepage. Direct workspace links and browser refreshes are supported by both the standalone server and Vercel routing.
+
 ## Run
 
 Requires Node.js 24 or newer.
